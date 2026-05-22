@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Meu Feed Service</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; }
+        .post { border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
+        .autor { font-weight: bold; color: #1da1f2; }
+        .data { color: #777; font-size: 12px; }
+    </style>
+</head>
+<body>
+
+    <h1>Seu Feed de Notícias</h1>
+    <p>Olá, {{ request.user.username }}!</p>
+    <hr>
+
+    {% for post in posts %}
+        <div class="post">
+            <span class="autor">@{{ post.author.username }}</span>
+            <span class="data">em {{ post.created_at|date:"d/m/Y H:i" }}</span>
+            <p>{{ post.content }}</p>
+            {% if post.image %}
+                <img src="{{ post.image.url }}" alt="Imagem do post" style="max-width: 100%; border-radius: 8px;">
+            {% endif %}
+        </div>
+    {% empty %}
+        <p>Nenhum post encontrado. Siga alguém para ver os posts aqui!</p>
+    {% endfor %}
+
+</body>
+</html>
