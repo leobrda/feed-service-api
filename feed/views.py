@@ -1,3 +1,5 @@
+from django.contrib.messages.context_processors import messages
+from django.contrib import messages
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from .models import Post, Profile
@@ -11,6 +13,7 @@ def feed_home(request):
             post = form.save(commit=False)
             post.author = request.user
             post.save()
+            messages.success(request, 'Sua publicação foi compartilhada com sucesso!')
             return redirect('feed_home')
     else:
         form = PostForm()
