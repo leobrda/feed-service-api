@@ -22,3 +22,17 @@ class Post(models.Model):
     def __str__(self):
         return f"Post de {self.author.username} em {self.created_at.strftime('%Y')}"
 
+
+class Notification(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications')
+    post = models.ForeignKey(Post, on_delete=models.CASCADE)
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'Notificação para {self.user.username} no post {self.post.id}'
+
+
