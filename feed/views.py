@@ -39,3 +39,10 @@ def feed_home(request):
         'posts': posts,
         'form': form,
     })
+
+
+@login_required
+def lista_notificações(request):
+    notificacoes = Notification.objects.filter(user=request.user)
+    return render(request, 'feed/notificacoes.html', {'notificacoes': notificacoes})
+
