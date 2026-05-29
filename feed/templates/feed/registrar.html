@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Feed API Servive</title>
+</head>
+<body>
+    <h2>Crie sua Conta no EduDash</h2>
+
+    <form method="POST">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Cadastrar Conta</button>
+    </form>
+
+    <p>Já tem uma conta? <a href="{% url 'login' %}">Faça login aqui</a></p>
+</body>
+</html>

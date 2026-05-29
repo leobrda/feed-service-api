@@ -3,8 +3,9 @@ from django.contrib import messages
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.exceptions import ObjectDoesNotExist
 from .models import Post, Profile, Notification
-from .forms import PostForm
+from .forms import PostForm, RegistrationUsuarioForm
 import re
 
 
@@ -31,8 +32,12 @@ def feed_home(request):
     else:
         form = PostForm()
 
-    usuarios_seguidos = request.user.profile.following.all()
-    posts = Post.objects.filter(author__in=[perfil.user for perfil in usuarios_seguidos]) | Post.objects.filter(author=request.user)
+    try:
+        usuarios_seguidos = request.user.profile.following.all()
+        posts = Post.objects.filter(author__in=[perfil.user for perfil in usuarios_seguidos]) | Post.objects.filter(author=request.user)
+    except ObjectDoesNotExist:
+        posts = Post.objects.filter(author=request.user)
+
     posts = posts.select_related('author')
 
     return render(request, 'feed/home.html', {
@@ -46,3 +51,19 @@ def lista_notificações(request):
     notificacoes = Notification.objects.filter(user=request.user)
     return render(request, 'feed/notificacoes.html', {'notificacoes': notificacoes})
 
+
+def registrar_usuario(request):
+    if request.method == 'POST':
+        form = RegistrationUsuarioForm(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            user.set_password(form.cleaned_data['password1'])
+            user.save()
+
+            username = form.cleaned_data.get('username')
+            messages.success(request, f'Conta criada com sucesso para {username}!')
+            return redirect('login')
+    else:
+        form = RegistrationUsuarioForm()
+
+    return render(request, 'feed/registrar.html', {'form': form})
